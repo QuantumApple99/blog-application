@@ -1,5 +1,7 @@
 # WeBlog
 
+[![CI](https://github.com/QuantumApple99/blog-application/actions/workflows/ci.yml/badge.svg)](https://github.com/QuantumApple99/blog-application/actions/workflows/ci.yml)
+
 A multi-user blogging platform: anyone can sign up, write posts in Markdown, keep drafts, and publish to a shared feed. Built with **Angular 18 (server-side rendered)**, an **Express API** and **SQLite**, and covered by **392 automated tests** (193 API, 199 UI).
 
 | Feed | Post |
@@ -41,6 +43,8 @@ docker compose --profile tools run --rm seed       # optional demo data
 
 ## Tests
 
+GitHub Actions runs the API tests, the UI tests and a production build on Node 22 and 24 for every push and pull request.
+
 ```bash
 npm test              # API tests, then UI tests
 npm run test:api      # API only (node:test + supertest)
@@ -77,7 +81,6 @@ Run a single container with the persistent `/data` volume, behind HTTPS with `CO
 - **Docker is untested.** The Dockerfile and compose setup were written without a Docker runtime available and haven't been run end to end.
 - **Single instance only.** SQLite allows one writer; scaling out would mean moving to Postgres.
 - **No rate limiting** on login or signup yet, and no CSRF token beyond the `SameSite=Lax` cookie.
-- **No CI yet.** The tests run locally; a GitHub Actions workflow is the next addition.
 
 ## Project layout
 
