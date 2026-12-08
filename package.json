@@ -27,7 +27,7 @@
     "@angular/platform-browser-dynamic": "^18.1.0",
     "@angular/platform-server": "^18.1.0",
     "@angular/router": "^18.1.0",
-    "@angular/ssr": "^18.1.0",
+    "@angular/ssr": "^22.3.0",
     "bcryptjs": "^3.0.3",
     "better-sqlite3": "^13.1.1",
     "cookie-parser": "^1.4.7",
