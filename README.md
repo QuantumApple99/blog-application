@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/QuantumApple99/blog-application/actions/workflows/ci.yml/badge.svg)](https://github.com/QuantumApple99/blog-application/actions/workflows/ci.yml)
 
-A multi-user blogging platform: anyone can sign up, write posts in Markdown, keep drafts, and publish to a shared feed. Built with **Angular 18 (server-side rendered)**, an **Express API** and **SQLite**, and covered by **392 automated tests** (193 API, 199 UI).
+A multi-user blogging platform. Users sign up, write posts in Markdown, save drafts and publish to a shared feed. It's built with Angular 18 (server-side rendered), an Express API and SQLite, and has 392 automated tests (193 API, 199 UI).
 
 | Feed | Post |
 |---|---|
@@ -10,18 +10,18 @@ A multi-user blogging platform: anyone can sign up, write posts in Markdown, kee
 
 ## Features
 
-- **Accounts:** sign up, log in and log out with server-side sessions in `httpOnly`, `SameSite=Lax` cookies; passwords hashed with bcrypt.
-- **Writing:** Markdown editor; drafts and published posts; edit and delete your own posts; readable slugs for URLs.
-- **Reading:** paginated home feed, a page per post, and author pages at `/u/:username`.
-- **Safe rendering:** Markdown is parsed with `marked` and the HTML sanitized with `sanitize-html` before it reaches the browser.
-- **Server-side rendering:** pages arrive fully rendered, so they load fast and can be indexed.
+- Sign up, log in and log out. Sessions are stored on the server and identified by an `httpOnly`, `SameSite=Lax` cookie; passwords are hashed with bcrypt.
+- A Markdown editor with drafts, editing and deleting your own posts, and readable URL slugs.
+- A paginated home feed, a page for each post, and author pages at `/u/:username`.
+- Markdown is parsed with `marked` and the HTML is sanitized with `sanitize-html` before it reaches the browser.
+- Pages are rendered on the server, so they load quickly and search engines can index them.
 
 ## Design decisions
 
-- **SQLite via `better-sqlite3`:** a single-file database with synchronous queries keeps the API simple and the app runnable with zero setup. The tradeoff is a single writer, so this runs as one instance (see Deploying).
-- **One server for SSR and the API:** `server.ts` serves both, so there is one process, one port and no CORS.
-- **Sessions over JWTs:** server-side sessions can be revoked on logout, and an `httpOnly` cookie keeps the token away from page scripts.
-- **Tests at both layers:** the API is tested over HTTP with `node:test` + `supertest`, including validation and hostile-input cases (bad page numbers, SQL-looking input, case-insensitive usernames); the UI is tested with Angular specs in headless Chrome.
+- I used SQLite through `better-sqlite3` because a single-file database with synchronous queries keeps the API simple and needs no setup. The downside is that SQLite allows only one writer, so the app runs as a single instance (see Deploying).
+- `server.ts` serves both the server-rendered pages and the API, so there's one process and one port, and no CORS to configure.
+- I chose server-side sessions over JWTs because a session can be revoked on logout, and the `httpOnly` cookie keeps the session ID out of reach of page scripts.
+- Both layers have tests. The API is tested over HTTP with `node:test` and `supertest`, including validation and bad input (invalid page numbers, SQL-like strings, usernames that differ only in case). The UI is tested with Angular specs in headless Chrome.
 
 ## Quick start
 
@@ -57,7 +57,7 @@ npm run test:web      # Angular specs in headless Chrome (Karma); set CHROME_BIN
 npm run dev        # UI on http://localhost:4200, proxying /api to port 4000
 ```
 
-Run `npm run build && npm start` in a second terminal for the API. Server-side rendering under `ng serve` can't reach the API, so check SSR with the built server.
+Run `npm run build && npm start` in a second terminal for the API. Server-side rendering under `ng serve` can't reach the API, so test SSR with the built server.
 
 ## Configuration
 
@@ -73,14 +73,14 @@ Environment variables (see `.env.example`):
 
 ## Deploying
 
-Run a single container with the persistent `/data` volume, behind HTTPS with `COOKIE_SECURE=true`, and back up the database file. Health check: `GET /api/health`.
+Run a single container with a persistent volume mounted at `/data`, put it behind HTTPS with `COOKIE_SECURE=true`, and back up the database file. The health check is `GET /api/health`.
 
 ## Limitations and next steps
 
-- **No live demo yet.** The next step is a hosted instance on a single small VM or container service with a mounted volume.
-- **Docker is untested.** The Dockerfile and compose setup were written without a Docker runtime available and haven't been run end to end.
-- **Single instance only.** SQLite allows one writer; scaling out would mean moving to Postgres.
-- **No rate limiting** on login or signup yet, and no CSRF token beyond the `SameSite=Lax` cookie.
+- There's no live demo yet. I plan to host it on a small VM or container service with a mounted volume.
+- The Docker setup hasn't been tested. I wrote the Dockerfile and compose file without a Docker runtime available, and they haven't been run end to end.
+- It runs as a single instance only. SQLite allows one writer, so scaling out would mean moving to Postgres.
+- Login and signup have no rate limiting yet, and there's no CSRF token beyond the `SameSite=Lax` cookie.
 
 ## Project layout
 
@@ -90,7 +90,7 @@ Run a single container with the persistent `/data` volume, behind HTTPS with `CO
 - `server.ts`: SSR + API server entry point
 - `docs/screenshots/`: images used in this README
 
-npm 11 blocks dependency install scripts unless approved; the approvals for `better-sqlite3` and `esbuild` are committed in `package.json`. If `better-sqlite3` fails to load after switching Node versions, run `npm rebuild better-sqlite3`.
+npm 11 blocks dependency install scripts unless they're approved; the approvals for `better-sqlite3` and `esbuild` are committed in `package.json`. If `better-sqlite3` fails to load after you switch Node versions, run `npm rebuild better-sqlite3`.
 
 ## License
 
